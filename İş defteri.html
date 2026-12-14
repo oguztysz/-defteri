@@ -1,0 +1,264 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>İş defteri</title>
+<meta name="claude:search" content="Gün gün iş takip sitesi. Yapılacak işi, müşteriyi, günü ve saati yazıp kaydedersin; bugünün, geciken ve yaklaşan işleri listeler, biteni işaretlersin. Ajanda, randevu defteri, yapılacaklar listesi.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: single column drafting sheet — date, week strip, new-job form, day-by-day agenda */
+:root{
+  --bg:#eef2f6; --grid:#dde5ee; --card:#fff; --ink:#14263d; --mute:#58697f; --line:#c5d1df;
+  --blue:#1f5fbf; --on-blue:#fff; --late:#b3361b; --done:#2c7a52;
+  --body:"Barlow",system-ui,sans-serif; --head:"Barlow Condensed","Barlow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e2038; --grid:#17304f; --card:#142a47; --ink:#e8f0fa; --mute:#9db1ca; --line:#2e4a6e;
+  --blue:#8cbcff; --on-blue:#0b1a30; --late:#ff9479; --done:#7fd3a6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e2038; --grid:#17304f; --card:#142a47; --ink:#e8f0fa; --mute:#9db1ca; --line:#2e4a6e;
+  --blue:#8cbcff; --on-blue:#0b1a30; --late:#ff9479; --done:#7fd3a6; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  color:var(--ink);font:16px/1.45 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:640px;margin:0 auto;padding-block:24px 56px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--head);margin:0;line-height:1.1}
+h1{font-size:40px} h2{font-size:23px}
+.sub{color:var(--mute);margin:2px 0 0}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 12px;min-width:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.day{display:flex;flex-direction:column;align-items:center;padding:6px 0;line-height:1.2}
+.day small{color:var(--mute);font-size:12px}
+.day b{font:700 22px var(--head)}
+.day i{font-style:normal;font-size:12px;font-weight:600;color:var(--blue);min-height:15px}
+.day[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.day[aria-pressed="true"] small,.day[aria-pressed="true"] i{color:var(--on-blue)}
+.primary{background:var(--blue);border-color:var(--blue);color:var(--on-blue);font-weight:600}
+.big{padding:12px;font-size:17px}
+form{background:var(--card);border:1px solid var(--ink);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500;color:var(--mute);min-width:0}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:84px}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{font-size:14px;padding:5px 10px}
+.row .primary{font-size:16px;padding:9px 18px}
+section{display:flex;flex-direction:column;gap:8px}
+section h2{padding-top:8px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+section.late h2{color:var(--late);border-color:var(--late)}
+.job{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.check{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--blue);font-weight:700}
+.job.done .check{background:var(--done);border-color:var(--done);color:var(--card)}
+.job h3{margin:2px 0 0;font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.job.done h3{text-decoration:line-through;color:var(--mute)}
+.meta{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.note{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.job>div{min-width:0}
+.job .row{margin-top:10px}
+.danger{color:var(--late);border-color:var(--late)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:6px;padding:24px 16px;text-align:center;color:var(--mute)}
+summary{cursor:pointer;font:600 20px var(--head);color:var(--mute);padding:8px 0}
+details section{margin-top:4px}
+#msg{color:var(--late);font-weight:500;margin:0}
+</style>
+
+<main>
+  <header><h1>İş defteri</h1><p class="sub" id="todayText"></p></header>
+  <nav class="week" id="week" aria-label="Önümüzdeki 7 gün"></nav>
+  <p id="msg" role="status" hidden></p>
+  <button type="button" class="primary big" id="open">+ Yeni iş ekle</button>
+  <form id="form" hidden autocomplete="off">
+    <h2 id="formTitle">Yeni iş</h2>
+    <label>İş ne?<input id="baslik" required maxlength="200" placeholder="Örn. villa projesi çizimi"></label>
+    <label>Kimin işi?<input id="musteri" maxlength="100" placeholder="Müşteri adı"></label>
+    <div class="two">
+      <label>Hangi gün?<input id="tarih" type="date" required></label>
+      <label>Saat (istersen)<input id="saat" type="time"></label>
+    </div>
+    <div class="row">
+      <button type="button" data-add="0">Bugün</button>
+      <button type="button" data-add="1">Yarın</button>
+      <button type="button" data-add="7">Haftaya</button>
+    </div>
+    <label>Ne yapılacak?<textarea id="detay" maxlength="4000" placeholder="Yapılacakları buraya yaz"></textarea></label>
+    <div class="row">
+      <button type="submit" class="primary" id="save" disabled>Kaydet</button>
+      <button type="button" id="cancel">Vazgeç</button>
+    </div>
+  </form>
+  <div id="list"><div class="empty">İşler yükleniyor…</div></div>
+</main>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+const parse = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
+const fmt = (d, o) => Number.isNaN(d.getTime()) ? "Tarihsiz" : new Intl.DateTimeFormat("tr-TR", o).format(d);
+const longDate = s => fmt(parse(s), { day: "numeric", month: "long", weekday: "long" });
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+let db = null, jobs = [], loaded = false, picked = null, editing = null, armed = null;
+let dateTouched = false, doneOpen = false, shownDay = plus(0);
+
+const say = text => { $("msg").textContent = text || ""; $("msg").hidden = !text; };
+
+async function write(fn) {
+  try { await fn(); say(""); return true; }
+  catch (e) { say("Kaydedilemedi. İnternetini kontrol edip tekrar dene."); return false; }
+}
+
+function openForm(job) {
+  editing = job ? job.id : null;
+  $("form").reset();
+  $("formTitle").textContent = job ? "İşi düzenle" : "Yeni iş";
+  for (const k of ["baslik", "musteri", "saat", "detay"]) $(k).value = job ? job[k] || "" : "";
+  $("tarih").value = job ? job.tarih : picked || plus(0);
+  dateTouched = !!job || !!picked;
+  $("form").hidden = false;
+  $("open").hidden = true;
+  $("form").scrollIntoView({ block: "nearest" });
+  $("baslik").focus({ preventScroll: true });
+}
+function closeForm() { editing = null; $("form").hidden = true; $("open").hidden = false; }
+
+function card(job, late) {
+  const a = el("article", "job" + (job.bitti ? " done" : ""));
+  const check = el("button", "check", job.bitti ? "✓" : "");
+  check.setAttribute("aria-label", job.bitti ? "Bitmedi olarak işaretle" : "Bitti olarak işaretle");
+  check.onclick = () => write(() => db.doc("isler/" + job.id).update({ bitti: !job.bitti }));
+  const body = el("div");
+  body.append(el("h3", "", job.baslik));
+  const meta = [job.saat, job.musteri, late || job.bitti ? longDate(job.tarih) : ""].filter(Boolean).join(" · ");
+  if (meta) body.append(el("div", "meta", meta));
+  if (job.detay) body.append(el("p", "note", job.detay));
+  const row = el("div", "row");
+  if (late) {
+    const move = el("button", "", "Bugüne al");
+    move.onclick = () => write(() => db.doc("isler/" + job.id).update({ tarih: plus(0) }));
+    row.append(move);
+  }
+  const edit = el("button", "", "Düzenle");
+  edit.onclick = () => openForm(job);
+  const del = el("button", armed === job.id ? "danger" : "", armed === job.id ? "Eminsen tekrar bas" : "Sil");
+  del.onclick = () => {
+    if (armed !== job.id) {
+      armed = job.id; render();
+      setTimeout(() => { if (armed === job.id) { armed = null; render(); } }, 4000);
+      return;
+    }
+    armed = null;
+    if (editing === job.id) closeForm();
+    write(() => db.doc("isler/" + job.id).delete());
+  };
+  row.append(edit, del);
+  body.append(row);
+  a.append(check, body);
+  return a;
+}
+
+function section(title, items, late) {
+  const s = el("section", late ? "late" : "");
+  s.append(el("h2", "", title), ...items.map(j => card(j, late)));
+  return s;
+}
+
+function render() {
+  const today = plus(0);
+  $("todayText").textContent = "Bugün " + longDate(today);
+  const sorted = [...jobs].sort((a, b) =>
+    String(a.tarih).localeCompare(String(b.tarih)) ||
+    String(a.saat || "99").localeCompare(String(b.saat || "99")) ||
+    (a.olusturma || 0) - (b.olusturma || 0));
+  const open = sorted.filter(j => !j.bitti);
+
+  $("week").replaceChildren(...[0, 1, 2, 3, 4, 5, 6].map(i => {
+    const day = plus(i), n = open.filter(j => j.tarih === day).length;
+    const b = el("button", "day");
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(picked === day));
+    b.setAttribute("aria-label", longDate(day) + ", " + n + " iş");
+    b.append(el("small", "", fmt(parse(day), { weekday: "short" })), el("b", "", String(parse(day).getDate())), el("i", "", n ? n + " iş" : ""));
+    b.onclick = () => { picked = picked === day ? null : day; render(); };
+    return b;
+  }));
+
+  if (!loaded) return;
+  const out = [];
+  if (picked) {
+    const items = sorted.filter(j => j.tarih === picked);
+    const all = el("button", "", "← Tüm günleri göster");
+    all.onclick = () => { picked = null; render(); };
+    out.push(all);
+    out.push(items.length ? section(longDate(picked), items) : el("div", "empty", longDate(picked) + " için kayıtlı iş yok."));
+  } else {
+    const late = open.filter(j => j.tarih < today);
+    if (late.length) out.push(section("Geciken", late, true));
+    const now = open.filter(j => j.tarih === today);
+    out.push(now.length ? section("Bugün", now) : el("div", "empty",
+      jobs.length ? "Bugün için bekleyen iş yok." : "Henüz iş yok. “Yeni iş ekle”ye basıp ilkini yaz, o günün altında burada görünür."));
+    const days = [...new Set(open.filter(j => j.tarih > today).map(j => j.tarih))];
+    for (const d of days) out.push(section((d === plus(1) ? "Yarın, " : "") + longDate(d), open.filter(j => j.tarih === d)));
+    const done = sorted.filter(j => j.bitti).reverse();
+    if (done.length) {
+      const det = el("details");
+      det.open = doneOpen;
+      det.ontoggle = () => { doneOpen = det.open; };
+      const inner = el("section");
+      inner.append(...done.map(j => card(j)));
+      det.append(el("summary", "", "Biten işler (" + done.length + ")"), inner);
+      out.push(det);
+    }
+  }
+  $("list").replaceChildren(...out);
+}
+
+$("open").onclick = () => openForm();
+$("cancel").onclick = closeForm;
+$("tarih").oninput = () => { dateTouched = true; };
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { $("tarih").value = plus(Number(b.dataset.add)); dateTouched = true; });
+
+$("form").onsubmit = async ev => {
+  ev.preventDefault();
+  if (!db || !$("baslik").value.trim()) return;
+  const data = {
+    baslik: $("baslik").value.trim(), musteri: $("musteri").value.trim(),
+    tarih: dateTouched ? $("tarih").value : plus(0), saat: $("saat").value, detay: $("detay").value.trim()
+  };
+  $("save").disabled = true;
+  const id = editing;
+  const ok = await write(() => id
+    ? db.doc("isler/" + id).update(data)
+    : db.collection("isler").add({ ...data, bitti: false, olusturma: Date.now() }));
+  $("save").disabled = false;
+  if (ok) closeForm();
+};
+
+const tick = () => { if (plus(0) !== shownDay) { shownDay = plus(0); if (!dateTouched) $("tarih").value = shownDay; render(); } };
+setInterval(tick, 60000);
+document.addEventListener("visibilitychange", tick);
+
+function unavailable() {
+  say("Kayıt şu an açılamıyor. Sayfayı claude.ai hesabınla giriş yapıp aç veya yenile.");
+  $("list").replaceChildren();
+}
+
+render();
+(async () => {
+  db = window.claude?.use ? await window.claude.use("db") : null;
+  if (!db) return unavailable();
+  $("save").disabled = false;
+  db.collection("isler").onSnapshot(snap => {
+    jobs = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    loaded = true;
+    render();
+  }, () => say("İşler yüklenemedi. Sayfayı yenile."));
+})();
+})();
+</script>
+
+</body></html>
